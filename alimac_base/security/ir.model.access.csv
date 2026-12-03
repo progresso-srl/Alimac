@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_alimac_mrp_operator_user,alimac.mrp.operator user,model_alimac_mrp_operator,mrp.group_mrp_user,1,1,1,0
+access_alimac_mrp_operator_manager,alimac.mrp.operator manager,model_alimac_mrp_operator,mrp.group_mrp_manager,1,1,1,1

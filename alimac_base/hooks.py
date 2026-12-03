@@ -8,6 +8,9 @@ Dati copiati:
   della variante, solo per i modelli con una sola variante e codice variante vuoto.
   Modelli con più varianti e codice sul modello: solo segnalati nel log.
 
+- ``mrp.production.x_studio_effettuata_da`` (selezione) -> elenco
+  ``alimac.mrp.operator`` + ``alimac_operator_id`` (un operatore per ogni valore usato).
+
 Le tonnellate (ordine, righe, trasferimento) e le relative viste Studio sono
 gestite da alimac_delivery_note_transport.
 
@@ -37,6 +40,8 @@ STUDIO_VIEWS = [
     "odoo_studio_mrp_bom__855abd1a-0af0-45e3-a77a-40e58da1e29d",
     # contatto: pulsante Listino prodotti (+ <header> vuoto)
     "odoo_studio_res_part_e7296153-d50b-4504-99ff-9f436ef0e8b8",
+    # ordine di produzione: Effettuata da
+    "odoo_studio_mrp_prod_942479df-3a56-42ed-ba41-8991d81435e5",
 ]
 
 STUDIO_MENUS = [
@@ -106,6 +111,34 @@ def _migrate_gamma_code(env):
     env.invalidate_all()
 
 
+def _migrate_operator(env):
+    """Effettuata da: valori del campo Studio (selezione) -> elenco operatori."""
+    cr = env.cr
+    if not _column_exists(cr, "mrp_production", "x_studio_effettuata_da"):
+        return
+    cr.execute(
+        """
+        SELECT DISTINCT TRIM(x_studio_effettuata_da)
+          FROM mrp_production
+         WHERE COALESCE(TRIM(x_studio_effettuata_da), '') <> ''
+        """
+    )
+    Operator = env["alimac.mrp.operator"].with_context(active_test=False)
+    for (value,) in cr.fetchall():
+        operator = Operator.search([("name", "=", value)], limit=1) or Operator.create({"name": value})
+        cr.execute(
+            """
+            UPDATE mrp_production
+               SET alimac_operator_id = %s
+             WHERE alimac_operator_id IS NULL
+               AND TRIM(x_studio_effettuata_da) = %s
+            """,
+            (operator.id, value),
+        )
+        _logger.info("Effettuata da '%s': %s ordini di produzione", value, cr.rowcount)
+    env.invalidate_all()
+
+
 def _deactivate_studio(env):
     for model, xmlids in (("ir.ui.view", STUDIO_VIEWS), ("ir.ui.menu", STUDIO_MENUS)):
         for xmlid in xmlids:
@@ -117,4 +150,5 @@ def _deactivate_studio(env):
 
 def post_init_hook(env):
     _migrate_gamma_code(env)
+    _migrate_operator(env)
     _deactivate_studio(env)

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Progresso Srl
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0) -->
+<odoo>
+    <!-- Codice cliente (Riferimento interno del contatto).
+         Parte da 8204: il codice più alto negli elenchi Alimac è 8203.
+         noupdate: il numero successivo si gestisce da Impostazioni > Tecnico > Sequenze. -->
+    <data noupdate="1">
+        <record id="seq_partner_ref" model="ir.sequence">
+            <field name="name">Codice cliente (Riferimento interno)</field>
+            <field name="code">alimac.partner.ref</field>
+            <field name="padding">0</field>
+            <field name="number_next">8204</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

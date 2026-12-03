@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Progresso Srl
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl-3.0) -->
+<odoo>
+    <!-- Elenco operatori: modificabile dagli utenti Produzione -->
+    <record id="alimac_mrp_operator_view_list" model="ir.ui.view">
+        <field name="name">alimac.mrp.operator.list</field>
+        <field name="model">alimac.mrp.operator</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="alimac_mrp_operator_view_search" model="ir.ui.view">
+        <field name="name">alimac.mrp.operator.search</field>
+        <field name="model">alimac.mrp.operator</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="archived" string="In archivio" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="alimac_mrp_operator_action" model="ir.actions.act_window">
+        <field name="name">Operatori (Effettuata da)</field>
+        <field name="res_model">alimac.mrp.operator</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aggiungi i nomi da scegliere in "Effettuata da"</p>
+            <p>Per toglierne uno senza perdere lo storico, archivialo.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_alimac_mrp_operator"
+              name="Operatori (Effettuata da)"
+              parent="mrp.menu_mrp_configuration"
+              action="alimac_mrp_operator_action"
+              sequence="90"/>
+
+    <!-- Ordine di produzione: dove stava il campo Studio -->
+    <record id="mrp_production_form_view_alimac_base" model="ir.ui.view">
+        <field name="name">mrp.production.form.alimac.base</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="alimac_operator_id" options="{'no_open': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mrp_production_tree_view_alimac_base" model="ir.ui.view">
+        <field name="name">mrp.production.list.alimac.base</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="alimac_operator_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_mrp_production_filter_alimac_base" model="ir.ui.view">
+        <field name="name">mrp.production.search.alimac.base</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.view_mrp_production_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="alimac_operator_id"/>
+            </xpath>
+            <xpath expr="//group" position="inside">
+                <filter name="groupby_alimac_operator" string="Effettuata da"
+                        context="{'group_by': 'alimac_operator_id'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
